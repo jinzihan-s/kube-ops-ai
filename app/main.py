@@ -234,3 +234,13 @@ def inspect_cluster(request: Request):
             "has_citations": bool(cited_ids),
         },
     }
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
+
+
+@app.get("/api/version")
+def version():
+    import os
+
+    return {"version": os.getenv("APP_VERSION", "development")}
