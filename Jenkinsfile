@@ -1,52 +1,38 @@
 pipeline {
     agent { label 'docker-builder' }
-
     options {
         disableConcurrentBuilds()
         skipDefaultCheckout(true)
     }
-
-    parameters {
-        choice(
-            name: 'ACTION',
-            choices: ['DEPLOY', 'ROLLBACK'],
-            description: 'DEPLOY 构建发布；ROLLBACK 部署已有镜像'
-        )
-        string(
-            name: 'IMAGE_TAG',
-            defaultValue: '',
-            description: '回滚时必填，例如 abc123456789-12'
-        )
-    }
-
     stages {
         stage('Checkout') {
             steps {
                 checkout scm
                 script {
-                    env.SOURCE_COMMIT = sh(
-                        script: 'git rev-parse HEAD',
-                        returnStdout: true
-                    ).trim()
-
-                    if (params.ACTION == 'ROLLBACK') {
-                        def tag = params.IMAGE_TAG.trim()
-
-                        if (!(tag ==~ /[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}/)) {
-                            error('请填写有效的回滚镜像标签')
-                        }
-
-                        env.RELEASE_TAG = tag
-                    } else {
-                        env.RELEASE_TAG =
-                            "${env.SOURCE_COMMIT.take(12)}-${env.BUILD_NUMBER}"
+                    env.SOURCE_COMMIT = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                    def action = params.ACTION ?: 'DEPLOY'
+                    def tag = params.IMAGE_TAG?.trim() ?: 'BUILD_NEW'
+                    if (!(action in ['DEPLOY', 'ROLLBACK'])) {
+                        error('Invalid ACTION')
                     }
-
+                    if (tag == 'BUILD_NEW') {
+                        if (action == 'ROLLBACK') {
+                            error('Select an existing image tag for rollback')
+                        }
+                        env.BUILD_NEW_IMAGE = 'true'
+                        env.RELEASE_TAG = "${env.SOURCE_COMMIT.take(12)}-${env.BUILD_NUMBER}"
+                    } else {
+                        if (!(tag ==~ /[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}/)) {
+                            error('Invalid image tag')
+                        }
+                        env.BUILD_NEW_IMAGE = 'false'
+                        env.RELEASE_TAG = tag
+                    }
                     env.RELEASE_IMAGE = "kube-ops-ai:${env.RELEASE_TAG}"
+                    currentBuild.description = "${action}: ${env.RELEASE_TAG}"
                 }
             }
         }
-
         stage('Check environment') {
             steps {
                 sh '''
@@ -56,13 +42,28 @@ pipeline {
                     test -d /opt/kube-ops-releases
                     test -f scripts/release.sh
                 '''
+                script {
+                    if (env.BUILD_NEW_IMAGE == 'false') {
+                        sh 'docker image inspect "$RELEASE_IMAGE" >/dev/null'
+                        // Record image provenance, rather than the deployment script commit.
+                        env.SOURCE_COMMIT = sh(
+                            script: 'docker image inspect --format \'{{with .Config.Labels}}{{index . "org.opencontainers.image.revision"}}{{end}}\' "$RELEASE_IMAGE"',
+                            returnStdout: true
+                        ).trim()
+                    } else {
+                        def exists = sh(
+                            script: 'docker image inspect "$RELEASE_IMAGE" >/dev/null 2>&1',
+                            returnStatus: true
+                        )
+                        if (exists == 0) {
+                            error('Generated image tag already exists; retry as a new build')
+                        }
+                    }
+                }
             }
         }
-
         stage('Check Python') {
-            when {
-                expression { params.ACTION == 'DEPLOY' }
-            }
+            when { expression { env.BUILD_NEW_IMAGE == 'true' } }
             steps {
                 sh '''
                     docker run --rm \
@@ -72,35 +73,27 @@ pipeline {
                 '''
             }
         }
-
         stage('Build image') {
-            when {
-                expression { params.ACTION == 'DEPLOY' }
-            }
+            when { expression { env.BUILD_NEW_IMAGE == 'true' } }
             steps {
                 sh '''
                     docker build \
                       --build-arg APP_VERSION="$RELEASE_TAG" \
+                      --label "org.opencontainers.image.revision=$SOURCE_COMMIT" \
                       -t "$RELEASE_IMAGE" .
                 '''
             }
         }
-
         stage('Release') {
             steps {
-                withEnv(["ACTION=${params.ACTION}"]) {
+                withEnv(["ACTION=${params.ACTION ?: 'DEPLOY'}"]) {
                     sh 'bash scripts/release.sh "$RELEASE_IMAGE"'
                 }
             }
         }
     }
-
     post {
-        success {
-            echo "发布验证通过：${env.RELEASE_IMAGE}"
-        }
-        failure {
-            echo '发布失败，请查看日志及旧版本恢复结果'
-        }
+        success { echo "Release verified: ${env.RELEASE_IMAGE}" }
+        failure { echo 'Release failed. Check the stage log and recovery result.' }
     }
 }
