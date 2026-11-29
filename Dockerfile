@@ -6,7 +6,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /opt/kube-ops
 
 COPY requirements.txt .
-RUN python -m pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --no-cache-dir \
+    --index-url https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple \
+    --timeout 30 \
+    --retries 2 \
+    -r requirements.txt
 
 COPY app/ ./app/
 
