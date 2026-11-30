@@ -1,141 +1,2689 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kubernetes 运维平台</title>
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="light" name="color-scheme"/>
+  <title>
+   KubeOps · 集群控制台
+  </title>
   <style>
-    body {
-      font-family: system-ui, sans-serif;
-      background: #f5f7fa;
-      color: #17243b;
-      max-width: 1100px;
-      margin: 48px auto;
-      padding: 0 24px;
+   :root {
+    --bg: #f5f6fa;
+    --surface: #fff;
+    --ink: #202438;
+    --muted: #798097;
+    --line: #edf0f5;
+    --accent: #6458df;
+    --green: #168365;
+    --red: #c64e61;
+    --amber: #a27428;
+    --mono: 'IBM Plex Mono', Consolas, monospace
+}
+
+* {
+    box-sizing: border-box
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 30px
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px 'Inter', 'Microsoft YaHei', system-ui, sans-serif
+}
+
+button,
+input,
+select {
+    font: inherit
+}
+
+button,
+a,
+input,
+select,
+summary {
+    outline-offset: 4px
+}
+
+button {
+    cursor: pointer
+}
+
+button:disabled {
+    cursor: wait;
+    opacity: .65
+}
+
+a {
+    color: inherit;
+    text-decoration: none
+}
+
+[hidden] {
+    display: none !important
+}
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 224px;
+    background: #171c31;
+    color: #aab1c9;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 18px;
+    z-index: 10
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #fff;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -.7px;
+    padding: 0 16px 38px
+}
+
+.brand-mark {
+    width: 32px;
+    height: 34px;
+    background: #8176f4;
+    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+    display: grid;
+    place-items: center;
+    font-size: 17px
+}
+
+.nav-title {
+    font-size: 11px;
+    letter-spacing: 1.8px;
+    color: #747e9d;
+    padding: 0 17px;
+    margin-bottom: 13px
+}
+
+.nav-item {
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    padding: 13px 17px;
+    margin: 5px 0;
+    border-radius: 8px;
+    font-size: 13px
+}
+
+.nav-item:hover {
+    background: #222940;
+    color: white
+}
+
+.nav-item.active {
+    background: #6b5ee6;
+    color: white;
+    box-shadow: 0 5px 15px #080b1a20
+}
+
+.nav-icon {
+    font: 18px var(--mono);
+    width: 20px;
+    text-align: center
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid #2b3249;
+    padding: 22px 14px 0;
+    font-size: 12px;
+    line-height: 1.9
+}
+
+.sidebar-bottom strong {
+    display: block;
+    color: #dfe3f0;
+    font-weight: 500
+}
+
+.live-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #51cba4;
+    border-radius: 50%;
+    margin-right: 7px
+}
+
+.version {
+    font: 11px var(--mono);
+    overflow-wrap: anywhere;
+    color: #8b94b1
+}
+
+.workspace {
+    margin-left: 224px
+}
+
+.topbar {
+    height: 78px;
+    background: white;
+    border-bottom: 1px solid var(--line);
+    padding: 0 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px
+}
+
+.breadcrumb {
+    color: #858ba0;
+    font-size: 12px
+}
+
+.breadcrumb b {
+    color: #424960;
+    font-weight: 500;
+    margin-left: 12px
+}
+
+.top-tools {
+    display: flex;
+    align-items: center;
+    gap: 19px
+}
+
+.cluster-select {
+    background: #f8f9fc;
+    border: 1px solid #e8ebf2;
+    padding: 9px 13px;
+    border-radius: 7px;
+    min-width: 110px;
+    color: #414861
+}
+
+.read-only {
+    font-size: 11px;
+    color: #798198;
+    display: flex;
+    align-items: center;
+    gap: 7px
+}
+
+.read-only::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #37a883
+}
+
+.avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #eeeafb;
+    color: #7562cd;
+    display: grid;
+    place-items: center;
+    font: 11px var(--mono)
+}
+
+main {
+    max-width: 1560px;
+    margin: auto;
+    padding: 33px 38px 42px
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 26px
+}
+
+.eyebrow {
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    color: #8b91a4;
+    margin: 0 0 8px
+}
+
+.page-heading h1 {
+    font-size: 26px;
+    letter-spacing: -.8px;
+    font-weight: 650;
+    margin: 0 0 9px
+}
+
+.subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0
+}
+
+.heading-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap
+}
+
+.button {
+    border: 1px solid #e1e5ef;
+    background: white;
+    border-radius: 7px;
+    padding: 10px 15px;
+    font-size: 12px;
+    color: #565e76;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center
+}
+
+.button:hover {
+    border-color: #a49aee
+}
+
+.button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    box-shadow: 0 3px 7px #6458df1b
+}
+
+.button .glyph {
+    font-size: 17px;
+    line-height: 1
+}
+
+.notice {
+    padding: 12px 15px;
+    border: 1px solid #f1d7b2;
+    background: #fff8ee;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    color: #8d642a;
+    font-size: 12px
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px
+}
+
+.metric {
+    background: white;
+    border: 1px solid #e9ecf3;
+    border-radius: 10px;
+    padding: 20px 22px;
+    min-height: 136px;
+    box-shadow: 0 3px 7px #20243802
+}
+
+.metric-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #757d93;
+    font-size: 12px
+}
+
+.metric-icon {
+    width: 29px;
+    height: 29px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: #f0edff;
+    color: #8170df;
+    font: 15px var(--mono)
+}
+
+.metric:nth-child(2) .metric-icon {
+    background: #eaf8f2;
+    color: #33a582
+}
+
+.metric:nth-child(3) .metric-icon {
+    background: #edf4ff;
+    color: #5b8dcb
+}
+
+.metric:nth-child(4) .metric-icon {
+    background: #fff4e9;
+    color: #d39a50
+}
+
+.metric-value {
+    font: 600 32px 'Inter', system-ui;
+    margin: 10px 0 6px;
+    letter-spacing: -1px
+}
+
+.metric-value small {
+    font-size: 14px;
+    font-weight: 400;
+    color: #9da4b6;
+    letter-spacing: 0
+}
+
+.metric-note {
+    font-size: 11px;
+    color: #9097ab
+}
+
+.metric-note.good {
+    color: var(--green)
+}
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 302px;
+    gap: 21px;
+    margin-bottom: 23px
+}
+
+.panel {
+    background: white;
+    border: 1px solid #e9ecf3;
+    border-radius: 10px;
+    min-width: 0;
+    overflow: hidden
+}
+
+.panel-heading {
+    padding: 21px 23px 17px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px
+}
+
+.panel-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0
+}
+
+.panel-caption {
+    font-size: 11px;
+    color: #969db0;
+    margin: 6px 0 0
+}
+
+.pill {
+    font: 10px var(--mono);
+    background: #f4f5f9;
+    border: 1px solid #eceef4;
+    padding: 4px 7px;
+    border-radius: 5px;
+    color: #8c93a7
+}
+
+.table-wrap {
+    overflow-x: auto
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    text-align: left
+}
+
+th {
+    background: #fafbfe;
+    color: #8b93a7;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .5px;
+    padding: 12px 22px;
+    border-block: 1px solid #f0f2f7
+}
+
+td {
+    padding: 17px 22px;
+    border-bottom: 1px solid #f0f2f7;
+    font-size: 12px
+}
+
+tbody tr:last-child td {
+    border-bottom: 0
+}
+
+.node-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500
+}
+
+.node-symbol {
+    width: 29px;
+    height: 29px;
+    border: 1px solid #e9e7f4;
+    border-radius: 6px;
+    background: #faf9fe;
+    display: grid;
+    place-items: center;
+    color: #8d85bb;
+    font: 15px var(--mono)
+}
+
+.mono {
+    font: 11px var(--mono);
+    color: #7b8296
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 10px;
+    background: #edf8f2;
+    color: var(--green)
+}
+
+.badge::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor
+}
+
+.badge.bad {
+    background: #fff0f1;
+    color: var(--red)
+}
+
+.badge.warn {
+    background: #fff6e8;
+    color: var(--amber)
+}
+
+.badge.neutral {
+    background: #f2f3f7;
+    color: #7c849b
+}
+
+.panel-footer {
+    border-top: 1px solid var(--line);
+    font-size: 10px;
+    color: #9aa2b5;
+    padding: 12px 23px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px
+}
+
+.distribution {
+    padding: 4px 23px 22px
+}
+
+.distribution-total {
+    font: 600 32px 'Inter', system-ui;
+    margin: 8px 0 4px;
+    letter-spacing: -1px
+}
+
+.distribution-label {
+    font-size: 11px;
+    color: #9299ad
+}
+
+.stacked-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #f0f2f7;
+    margin: 22px 0
+}
+
+.stacked-bar span {
+    transition: width .3s;
+    min-width: 0
+}
+
+.legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 13px 0;
+    font-size: 11px;
+    color: #848ca1
+}
+
+.legend-label {
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+.swatch {
+    width: 7px;
+    height: 7px;
+    border-radius: 2px
+}
+
+.legend-row b {
+    font: 12px var(--mono);
+    color: #454c64
+}
+
+.empty {
+    padding: 28px 22px;
+    color: #9299ac;
+    text-align: center;
+    font-size: 12px;
+    white-space: normal
+}
+
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 15px;
+    gap: 12px
+}
+
+.section-head h2 {
+    font-size: 15px;
+    margin: 0;
+    font-weight: 600
+}
+
+.section-head .hint {
+    font-size: 11px;
+    color: #959db1
+}
+
+.tabs {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+    padding: 0 23px;
+    gap: 26px
+}
+
+.tab {
+    padding: 16px 0 13px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: #8b92a6;
+    font-size: 12px
+}
+
+.tab.selected {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: 600
+}
+
+.tab-count {
+    margin-left: 7px;
+    font: 10px var(--mono);
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: #f0eefb;
+    color: #8b80c9
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    padding: 17px 23px
+}
+
+.search {
+    flex: 1;
+    min-width: 100px;
+    border: 1px solid #e8ebf2;
+    border-radius: 6px;
+    padding: 9px 12px;
+    background: #fcfcfe;
+    font-size: 11px;
+    color: var(--ink)
+}
+
+.filter-select {
+    border: 1px solid #e8ebf2;
+    border-radius: 6px;
+    padding: 9px 10px;
+    font-size: 11px;
+    background: white;
+    color: #80889e;
+    max-width: 170px
+}
+
+.workloads {
+    margin-bottom: 26px
+}
+
+.event-cell {
+    white-space: normal;
+    min-width: 250px;
+    max-width: 620px;
+    line-height: 1.75;
+    overflow-wrap: anywhere
+}
+
+.event-reason {
+    font-weight: 500;
+    color: #5a6177;
+    font-size: 12px
+}
+
+.event-message {
+    font-size: 11px;
+    color: #959caf;
+    margin-top: 5px
+}
+
+.resource-small {
+    display: block;
+    font-size: 10px;
+    color: #99a0b4;
+    margin-top: 5px
+}
+
+.state-error {
+    color: var(--red)
+}
+
+.ai-layout {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    min-height: 265px
+}
+
+.ai-intro {
+    background: linear-gradient(145deg, #f2efff, #f9f8ff);
+    padding: 27px 23px;
+    border-right: 1px solid #eeebfa
+}
+
+.ai-symbol {
+    width: 36px;
+    height: 36px;
+    background: #e5dfff;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: #7a66db;
+    font-size: 23px;
+    margin-bottom: 17px
+}
+
+.ai-intro h3 {
+    font-size: 15px;
+    margin: 0 0 10px;
+    font-weight: 600
+}
+
+.ai-intro p {
+    font-size: 11px;
+    color: #8e86ac;
+    line-height: 1.9;
+    margin: 0 0 20px
+}
+
+.ai-main {
+    padding: 23px 27px;
+    min-width: 0
+}
+
+.ai-toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    padding-bottom: 17px;
+    border-bottom: 1px solid var(--line);
+    font-size: 11px;
+    color: #959db0
+}
+
+.ai-state {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #7a8199
+}
+
+.ai-placeholder {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 153px;
+    color: #a0a6b7;
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.9
+}
+
+.ai-placeholder strong {
+    font-size: 13px;
+    font-weight: 500;
+    color: #777f97;
+    margin-bottom: 5px
+}
+
+.sources {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 15px
+}
+
+.source {
+    padding: 5px 8px;
+    background: #f9f8fe;
+    color: #9b91b6;
+    border: 1px solid #eeeaf9;
+    border-radius: 4px;
+    font-size: 10px
+}
+
+.report {
+    font-size: 13px;
+    line-height: 1.95;
+    color: #565e76;
+    overflow-wrap: anywhere
+}
+
+.report h3 {
+    font-size: 14px;
+    color: #31394e;
+    margin: 22px 0 10px
+}
+
+.report p {
+    white-space: pre-wrap;
+    margin: 9px 0
+}
+
+.report pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #f5f6fa;
+    padding: 15px;
+    border-radius: 7px;
+    font: 11px/1.9 var(--mono)
+}
+
+details {
+    border-top: 1px solid var(--line);
+    margin-top: 20px;
+    padding-top: 14px
+}
+
+summary {
+    font-size: 11px;
+    color: #8273c5;
+    cursor: pointer
+}
+
+#inspect-evidence {
+    max-height: 370px;
+    overflow: auto;
+    white-space: pre-wrap;
+    font: 11px/1.7 var(--mono);
+    background: #f8f9fc;
+    padding: 15px;
+    border-radius: 6px;
+    color: #69728a
+}
+
+.spinning {
+    display: inline-block;
+    animation: spin 1.1s linear infinite
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg)
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: white;
+}
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 26px;
+    color: #a3aabd;
+    font-size: 10px
+}
+
+.external:hover {
+    color: var(--accent)
+}
+
+@media(min-width:1500px) {
+    main {
+        padding-top: 40px
     }
-    th, td {
-      padding: 16px;
-      text-align: left;
-      border-bottom: 1px solid #e2e8f0;
+
+    .metrics {
+        gap: 22px
     }
-    th { background: #eaf0f7; }
-    .ready { color: #087443; }
-    .warning { color: #b42318; }
-    a { color: #245bd6; }
+
+    .metric {
+        padding: 23px 25px
+    }
+
+    .overview-grid {
+        grid-template-columns: minmax(0, 1fr) 330px
+    }
+
+    td {
+        padding-block: 20px
+    }
+}
+
+@media(max-width:1100px) {
+    .sidebar {
+        width: 184px;
+        padding-inline: 12px
+    }
+
+    .workspace {
+        margin-left: 184px
+    }
+
+    .brand {
+        padding-left: 12px;
+        font-size: 21px
+    }
+
+    main {
+        padding: 26px 23px
+    }
+
+    .topbar {
+        padding-inline: 23px
+    }
+
+    .overview-grid {
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    .distribution {
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        column-gap: 25px
+    }
+
+    .stacked-bar {
+        margin: 16px 0;
+        grid-column: 2;
+        grid-row: 1/3
+    }
+
+    .legend-row {
+        grid-column: 2;
+        margin: 7px 0
+    }
+
+    .distribution-label {
+        grid-column: 1
+    }
+
+    .ai-layout {
+        grid-template-columns: 205px 1fr
+    }
+
+    .metric {
+        padding: 16px
+    }
+
+    .metric-value {
+        font-size: 29px
+    }
+
+    .panel-heading {
+        padding: 18px
+    }
+}
+
+@media(max-width:720px) {
+    .sidebar {
+        position: static;
+        width: auto;
+        flex-direction: row;
+        padding: 14px 18px;
+        align-items: center;
+        justify-content: space-between
+    }
+
+    .brand {
+        padding: 0;
+        font-size: 20px
+    }
+
+    .brand-mark {
+        width: 25px;
+        height: 28px;
+        font-size: 14px
+    }
+
+    .nav-title,
+    .sidebar nav,
+    .sidebar-bottom {
+        display: none
+    }
+
+    .sidebar::after {
+        content: 'KUBERNETES';
+        font: 9px var(--mono);
+        color: #858fae;
+        letter-spacing: 1px
+    }
+
+    .workspace {
+        margin-left: 0
+    }
+
+    .topbar {
+        height: 58px;
+        padding-inline: 19px
+    }
+
+    .top-tools {
+        gap: 10px
+    }
+
+    .avatar,
+    .read-only {
+        display: none
+    }
+
+    .breadcrumb {
+        font-size: 11px
+    }
+
+    main {
+        padding: 25px 17px
+    }
+
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-bottom: 21px
+    }
+
+    .page-heading h1 {
+        font-size: 24px
+    }
+
+    .heading-actions {
+        width: 100%
+    }
+
+    .heading-actions .button {
+        flex: 1
+    }
+
+    .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px
+    }
+
+    .metric {
+        min-height: 125px
+    }
+
+    .metric-top {
+        font-size: 11px
+    }
+
+    .metric-icon {
+        width: 24px;
+        height: 24px
+    }
+
+    .overview-grid {
+        gap: 16px
+    }
+
+    .ai-layout {
+        grid-template-columns: 1fr
+    }
+
+    .ai-intro {
+        border-right: 0;
+        border-bottom: 1px solid #eeebfa;
+        padding: 20px
+    }
+
+    .ai-intro h3 {
+        display: inline-block;
+        margin-left: 10px;
+        vertical-align: middle
+    }
+
+    .ai-symbol {
+        display: inline-grid;
+        margin-bottom: 10px;
+        vertical-align: middle
+    }
+
+    .ai-intro p {
+        margin-bottom: 12px
+    }
+
+    .ai-intro .button {
+        width: 100%
+    }
+
+    .ai-main {
+        padding: 18px
+    }
+
+    .filters {
+        padding: 14px;
+        flex-wrap: wrap
+    }
+
+    .filter-select {
+        max-width: 140px
+    }
+
+    .section-head .hint {
+        font-size: 10px
+    }
+
+    .tabs {
+        padding-inline: 17px;
+        gap: 22px
+    }
+
+    .ai-toolbar {
+        font-size: 10px
+    }
+
+    .panel-footer {
+        padding-inline: 16px
+    }
+
+    th,
+    td {
+        padding-inline: 17px
+    }
+
+    footer {
+        line-height: 1.8;
+        gap: 16px
+    }
+
+    .distribution {
+        padding-inline: 20px
+    }
+
+    .metric-note {
+        font-size: 10px
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    * {
+        scroll-behavior: auto !important;
+        transition: none !important;
+        animation: none !important
+    }
+}
+
+
+/* AI workbench */
+.ai-workbench .ai-layout {
+    grid-template-columns: 320px minmax(0, 1fr);
+    min-height: 555px;
+}
+
+.ai-workbench .ai-intro {
+    padding: 26px;
+    background: #faf9ff;
+}
+
+.ai-composer-title {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.ai-composer-title .ai-symbol {
+    margin: 0;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+}
+
+.ai-composer-title h3 {
+    margin: 0 0 5px;
+    font-size: 14px;
+}
+
+.ai-composer-title div>span {
+    color: #9b94b1;
+    font: 10px var(--mono);
+}
+
+.focus-label {
+    display: flex;
+    justify-content: space-between;
+    color: #505470;
+    font-size: 12px;
+    font-weight: 550;
+}
+
+.focus-label span {
+    font-size: 10px;
+    color: #a19ab5;
+    font-weight: 400;
+}
+
+.ai-intro .focus-help {
+    color: #9390a8;
+    font-size: 11px;
+    line-height: 1.8;
+    margin: 9px 0 12px;
+}
+
+.focus-editor {
+    background: white;
+    border: 1px solid #e5e1f2;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 3px #3b285503;
+}
+
+.focus-editor:focus-within {
+    border-color: #9a8ee6;
+    box-shadow: 0 0 0 3px #7764e610;
+}
+
+.focus-editor textarea {
+    resize: vertical;
+    width: 100%;
+    min-height: 130px;
+    max-height: 350px;
+    border: 0;
+    padding: 13px;
+    background: transparent;
+    color: #555870;
+    font: 12px/1.9 inherit;
+    font-family: inherit;
+    line-height: 1.9;
+    font-size: 12px;
+    outline: none;
+    display: block;
+}
+
+.focus-editor textarea::placeholder {
+    color: #aaa5b9;
+}
+
+.focus-editor-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    color: #aaa4bb;
+    font-size: 9px;
+    border-top: 1px solid #f3f0f9;
+}
+
+#focus-length {
+    font-family: var(--mono);
+}
+
+.focus-presets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 11px 0 22px;
+}
+
+.focus-presets button {
+    border: 1px solid #e9e4f7;
+    background: #f5f2fc;
+    color: #8c7cab;
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-size: 10px;
+}
+
+.focus-presets button:hover {
+    border-color: #bfb1e6;
+    background: #eee8fb;
+}
+
+.evidence-scope {
+    margin-bottom: 22px;
+}
+
+.scope-heading {
+    color: #6b6581;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 13px;
+}
+
+.scope-heading span {
+    color: #aaa2b9;
+    font-size: 9px;
+}
+
+.evidence-scope>div:not(.scope-heading) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #8e87a1;
+    font-size: 11px;
+    margin: 11px 0;
+}
+
+.scope-icon {
+    width: 20px;
+    color: #9a88ce;
+}
+
+.evidence-scope b {
+    margin-left: auto;
+    font: 9px var(--mono);
+    color: #aca0c2;
+    background: #f0ecf8;
+    padding: 3px 6px;
+    border-radius: 4px;
+}
+
+.ai-workbench #inspect-button {
+    width: 100%;
+    padding: 11px 14px;
+}
+
+.ai-intro .ai-data-note {
+    color: #aaa3b9;
+    margin: 9px 0 0;
+    font-size: 9px;
+    text-align: center;
+}
+
+.ai-workbench .ai-main {
+    padding: 25px 30px;
+}
+
+.ai-toolbar>div {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+}
+
+.report-label {
+    color: #51566e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ai-workbench .ai-state {
+    font-size: 10px;
+    border-radius: 4px;
+    background: #f5f4f9;
+    padding: 4px 7px;
+    color: #9b93aa;
+}
+
+.ai-workbench .ai-state[data-state="loading"] {
+    color: #8971d2;
+    background: #f2edff;
+}
+
+.ai-workbench .ai-state[data-state="success"] {
+    color: #33866d;
+    background: #eaf7f0;
+}
+
+.ai-workbench .ai-state[data-state="error"] {
+    color: #bd6979;
+    background: #fff0f3;
+}
+
+.ai-workbench #inspect-status {
+    color: #867896;
+    font-size: 11px;
+    line-height: 1.9;
+    background: #faf8fe;
+    padding: 10px 13px;
+    border-radius: 6px;
+}
+
+.ai-workbench .ai-placeholder {
+    min-height: 424px;
+    line-height: 2;
+}
+
+.empty-report-icon {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    background: #f4f0ff;
+    color: #a393d2;
+    border: 1px solid #eae4fa;
+    border-radius: 16px;
+    font-size: 30px;
+    margin-bottom: 19px;
+}
+
+.ai-workbench .ai-placeholder strong {
+    color: #77788f;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.ai-workbench .ai-placeholder>span:not(.empty-report-icon) {
+    font-size: 11px;
+    color: #a2a0b2;
+}
+
+.report-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+.report-actions-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #aba6b8;
+    font-size: 10px;
+}
+
+.citation-status {
+    color: #7a8d81;
+    font-size: 10px;
+}
+
+.citation-status.warning {
+    color: #b28555;
+}
+
+.text-button {
+    border: 0;
+    background: transparent;
+    color: #9484ba;
+    font-size: 10px;
+    padding: 6px 8px;
+}
+
+.text-button:hover {
+    color: var(--accent);
+    background: #f5f2fc;
+    border-radius: 4px;
+}
+
+.report-focus {
+    padding: 10px 12px;
+    background: #f8f7fc;
+    border-left: 2px solid #b7a9df;
+    border-radius: 0 6px 6px 0;
+    font-size: 11px;
+    line-height: 1.8;
+    color: #9386a9;
+    margin-top: 18px;
+    overflow-wrap: anywhere;
+}
+
+.report h3 {
+    padding-top: 6px;
+    color: #4c4c69;
+    font-size: 14px;
+    margin: 24px 0 10px;
+}
+
+.report h3::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 13px;
+    border-radius: 2px;
+    background: #a390dc;
+    margin-right: 9px;
+    vertical-align: -1px;
+}
+
+.report p,
+.report li {
+    color: #77778d;
+    font-size: 12px;
+    line-height: 2;
+}
+
+.report ul,
+.report ol {
+    padding-left: 22px;
+}
+
+.report li {
+    margin: 6px 0;
+}
+
+.report strong {
+    color: #53516d;
+    font-weight: 600;
+}
+
+.report code {
+    background: #f1eef9;
+    color: #8a75ae;
+    border-radius: 4px;
+    padding: 2px 5px;
+    font: 11px var(--mono);
+}
+
+.evidence-ref {
+    border: 1px solid #e6def6;
+    background: #f6f1ff;
+    border-radius: 4px;
+    color: #9b80bd;
+    font: 10px var(--mono);
+    padding: 2px 5px;
+    margin-inline: 2px;
+}
+
+.command-block {
+    margin: 15px 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f7f8fc;
+    border: 1px solid #e9ebf3;
+}
+
+.command-heading {
+    background: #f0f2f8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 12px;
+    font: 9px var(--mono);
+    color: #9298ac;
+}
+
+.report .command-block pre {
+    margin: 0;
+    background: transparent;
+    padding: 14px;
+    color: #646c84;
+    font: 11px/1.9 var(--mono);
+}
+
+#evidence-details {
+    margin-top: 26px;
+}
+
+#evidence-summary {
+    margin-left: 8px;
+    color: #a5a0b6;
+    font: 9px var(--mono);
+}
+
+.evidence-group {
+    margin: 13px 0;
+    padding: 12px;
+    border: 1px solid #ece9f4;
+    border-radius: 6px;
+    background: #fcfbfe;
+}
+
+.evidence-group summary {
+    font-size: 11px;
+    color: #8e80a6;
+}
+
+.evidence-group pre,
+.raw-response pre {
+    max-height: 300px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #7b7d93;
+    background: #f6f5fa;
+    border-radius: 5px;
+    padding: 12px;
+    font: 10px/1.8 var(--mono);
+}
+
+.raw-response {
+    border-top: 0;
+}
+
+@media (max-width: 1100px) {
+    .ai-workbench .ai-layout {
+        grid-template-columns: 280px minmax(0, 1fr);
+    }
+
+    .ai-workbench .ai-intro,
+    .ai-workbench .ai-main {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 850px) {
+    .ai-workbench .ai-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .ai-workbench .ai-intro {
+        border-right: 0;
+        border-bottom: 1px solid #eeebfa;
+    }
+
+    .ai-composer-title {
+        margin-bottom: 20px;
+    }
+
+    .ai-composer-title h3 {
+        margin-left: 0;
+    }
+
+    .ai-workbench .ai-placeholder {
+        min-height: 330px;
+    }
+
+    .evidence-scope {
+        display: none;
+    }
+
+    .ai-workbench #inspect-button {
+        width: 100%;
+    }
+
+    .desktop-break {
+        display: none;
+    }
+
+    .ai-toolbar {
+        flex-wrap: wrap;
+    }
+}
   </style>
-</head>
-<body>
-  <h1>Kubernetes 运维平台</h1>
-  <p>集群 {{ cluster }} · {{ nodes | length }} 个节点</p>
-  <p><a href="/">刷新状态</a></p>
-  <table>
-    <thead>
-      <tr>
-        <th>节点</th>
-        <th>内部 IP</th>
-        <th>Ready</th>
-        <th>允许调度</th>
-        <th>Kubernetes 版本</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for node in nodes %}
-      <tr>
-        <td>{{ node.name }}</td>
-        <td>{{ node.ip }}</td>
-        <td class="{{ 'ready' if node.ready == 'True' else 'warning' }}">
-          {{ node.ready }}
-        </td>
-        <td>{{ '是' if node.schedulable else '否' }}</td>
-        <td>{{ node.version }}</td>
-      </tr>
-      {% else %}
-      <tr><td colspan="5">当前没有节点</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-<section style="margin-top: 32px;">
-  <h2>AI 集群巡检</h2>
-  <p>采集当前节点、Pod 和 Warning Events，发送到模型生成巡检建议。</p>
-
-  <button id="inspect-button" type="button"
-          style="padding: 10px 18px; cursor: pointer;">
-    开始巡检
-  </button>
-
-  <p id="inspect-status" role="status" aria-live="polite"></p>
-
-  <div id="inspect-result" hidden>
-    <h3>巡检报告</h3>
-    <pre id="inspect-report"
-         style="white-space: pre-wrap; overflow-wrap: anywhere;
-                background: white; padding: 20px; line-height: 1.8;"></pre>
-
-    <details>
-      <summary>查看本次原始证据</summary>
-      <pre id="inspect-evidence"
-           style="white-space: pre-wrap; overflow-wrap: anywhere;
-                  background: white; padding: 20px;"></pre>
-    </details>
+ </head>
+ <body>
+  <aside aria-label="主导航" class="sidebar">
+   <a class="brand" href="/">
+    <span class="brand-mark">
+     K
+    </span>
+    KubeOps
+   </a>
+   <div class="nav-title">
+    WORKSPACE
+   </div>
+   <nav>
+    <a class="nav-item active" href="#overview">
+     <span class="nav-icon">
+      ▦
+     </span>
+     集群总览
+    </a>
+    <a class="nav-item" href="#nodes">
+     <span class="nav-icon">
+      ▤
+     </span>
+     节点状态
+    </a>
+    <a class="nav-item" href="#workloads">
+     <span class="nav-icon">
+      ▧
+     </span>
+     工作负载
+    </a>
+    <a class="nav-item" href="#ai">
+     <span class="nav-icon">
+      ✧
+     </span>
+     AI 巡检
+    </a>
+   </nav>
+   <div class="sidebar-bottom">
+    <strong>
+     <span class="live-dot">
+     </span>
+     集群 {{ cluster }}
+    </strong>
+    <span>
+     应用版本
+    </span>
+    <div class="version" id="app-version">
+     加载中
+    </div>
+   </div>
+  </aside>
+  <div class="workspace">
+   <header class="topbar">
+    <div class="breadcrumb">
+     工作空间
+     <b>
+      /  集群总览
+     </b>
+    </div>
+    <div class="top-tools">
+     <span class="read-only">
+      只读集群访问
+     </span>
+     <label>
+      <span class="sr-only" hidden="">
+       当前集群
+      </span>
+      <select aria-label="当前集群" class="cluster-select">
+       <option>
+        {{ cluster }}
+       </option>
+      </select>
+     </label>
+     <span aria-hidden="true" class="avatar">
+      KO
+     </span>
+    </div>
+   </header>
+   <main id="overview">
+    <div class="page-heading">
+     <div>
+      <p class="eyebrow">
+       CLUSTER OVERVIEW
+      </p>
+      <h1>
+       集群运行概览
+      </h1>
+      <p class="subtitle">
+       查看运行状态，追踪异常，结合现场证据进行 AI 巡检。
+      </p>
+     </div>
+     <div class="heading-actions">
+      <button class="button" id="refresh-button">
+       <span class="glyph" id="refresh-glyph">
+        ↻
+       </span>
+       刷新状态
+      </button>
+      <button class="button primary" id="inspect-shortcut">
+       <span class="glyph">
+        ✧
+       </span>
+       开始 AI 巡检
+      </button>
+     </div>
+    </div>
+    <div class="notice" hidden="" id="load-notice" role="status">
+    </div>
+    <section aria-label="集群摘要" class="metrics">
+     <article class="metric">
+      <div class="metric-top">
+       集群节点
+       <span class="metric-icon">
+        ▤
+       </span>
+      </div>
+      <div class="metric-value" id="node-total">
+       {{ nodes | length }}
+      </div>
+      <div class="metric-note" id="node-note">
+       正在同步就绪状态
+      </div>
+     </article>
+     <article class="metric">
+      <div class="metric-top">
+       运行中 Pod
+       <span class="metric-icon">
+        ▧
+       </span>
+      </div>
+      <div class="metric-value" id="pod-running">
+       —
+      </div>
+      <div class="metric-note" id="pod-note">
+       正在读取工作负载
+      </div>
+     </article>
+     <article class="metric">
+      <div class="metric-top">
+       异常 Pod
+       <span class="metric-icon">
+        !
+       </span>
+      </div>
+      <div class="metric-value" id="pod-abnormal">
+       —
+      </div>
+      <div class="metric-note" id="abnormal-note">
+       等待当前状态
+      </div>
+     </article>
+     <article class="metric">
+      <div class="metric-top">
+       Warning 事件
+       <span class="metric-icon">
+        ≋
+       </span>
+      </div>
+      <div class="metric-value" id="event-total">
+       —
+      </div>
+      <div class="metric-note">
+       最近最多 50 条 · 包含历史事件
+      </div>
+     </article>
+    </section>
+    <div class="overview-grid">
+     <section class="panel" id="nodes">
+      <div class="panel-heading">
+       <div>
+        <h2 class="panel-title">
+         节点状态
+        </h2>
+        <p class="panel-caption">
+         就绪状态与调度开关
+        </p>
+       </div>
+       <span class="pill">
+        {{ cluster }}
+       </span>
+      </div>
+      <div class="table-wrap">
+       <table>
+        <thead>
+         <tr>
+          <th>
+           节点名称
+          </th>
+          <th>
+           内部 IP
+          </th>
+          <th>
+           状态
+          </th>
+          <th>
+           调度
+          </th>
+          <th>
+           版本
+          </th>
+         </tr>
+        </thead>
+        <tbody id="node-rows">
+         {% for node in nodes %}
+         <tr>
+          <td>
+           <span class="node-name">
+            <span class="node-symbol">
+             ▤
+            </span>
+            {{ node.name }}
+           </span>
+          </td>
+          <td class="mono">
+           {{ node.ip }}
+          </td>
+          <td>
+           <span class="badge {{ '' if node.ready == 'True' else 'bad' }}">
+            {{ 'Ready' if node.ready == 'True' else node.ready }}
+           </span>
+          </td>
+          <td>
+           <span class="mono">
+            {{ '允许' if node.schedulable else '已禁止' }}
+           </span>
+          </td>
+          <td class="mono">
+           {{ node.version }}
+          </td>
+         </tr>
+         {% else %}
+         <tr>
+          <td class="empty" colspan="5">
+           暂无节点
+          </td>
+         </tr>
+         {% endfor %}
+        </tbody>
+       </table>
+      </div>
+      <div class="panel-footer">
+       <span>
+        允许调度表示未被 cordon，实际调度还受资源和策略约束。
+       </span>
+       <span id="updated-at">
+        同步中
+       </span>
+      </div>
+     </section>
+     <section class="panel">
+      <div class="panel-heading">
+       <div>
+        <h2 class="panel-title">
+         Pod 状态分布
+        </h2>
+        <p class="panel-caption">
+         按当前生命周期阶段统计
+        </p>
+       </div>
+      </div>
+      <div class="distribution">
+       <div class="distribution-total" id="distribution-total">
+        —
+       </div>
+       <div class="distribution-label">
+        Pod 总数
+       </div>
+       <div aria-label="Pod 阶段分布" class="stacked-bar" id="pod-bar">
+       </div>
+       <div id="pod-legend" style="display:contents">
+       </div>
+      </div>
+     </section>
+    </div>
+    <div class="section-head" id="workloads">
+     <h2>
+      工作负载与事件
+     </h2>
+     <span class="hint">
+      Kubernetes API · 每 30 秒同步
+     </span>
+    </div>
+    <section class="panel workloads">
+     <div aria-label="资源视图" class="tabs" role="tablist">
+      <button aria-controls="pods-view" aria-selected="true" class="tab selected" id="tab-pods" role="tab">
+       异常 Pod
+       <span class="tab-count" id="tab-pod-count">
+        —
+       </span>
+      </button>
+      <button aria-controls="events-view" aria-selected="false" class="tab" id="tab-events" role="tab">
+       Warning Events
+       <span class="tab-count" id="tab-event-count">
+        —
+       </span>
+      </button>
+     </div>
+     <div class="filters">
+      <input aria-label="搜索名称、原因或事件内容" class="search" id="resource-search" placeholder="搜索资源名称、原因或事件内容…" type="search"/>
+      <select aria-label="命名空间" class="filter-select" id="namespace-filter">
+       <option value="">
+        所有命名空间
+       </option>
+      </select>
+     </div>
+     <div aria-labelledby="tab-pods" id="pods-view" role="tabpanel">
+      <div class="table-wrap">
+       <table>
+        <thead>
+         <tr>
+          <th>
+           Pod / 命名空间
+          </th>
+          <th>
+           所在节点
+          </th>
+          <th>
+           状态
+          </th>
+          <th>
+           重启
+          </th>
+          <th>
+           异常原因
+          </th>
+         </tr>
+        </thead>
+        <tbody id="pod-rows">
+         <tr>
+          <td class="empty" colspan="5">
+           正在读取 Pod 状态…
+          </td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+     <div aria-labelledby="tab-events" hidden="" id="events-view" role="tabpanel">
+      <div class="table-wrap">
+       <table>
+        <thead>
+         <tr>
+          <th>
+           对象 / 命名空间
+          </th>
+          <th>
+           事件
+          </th>
+          <th>
+           次数
+          </th>
+          <th>
+           最近发生
+          </th>
+         </tr>
+        </thead>
+        <tbody id="event-rows">
+        </tbody>
+       </table>
+      </div>
+     </div>
+     <div class="panel-footer">
+      <span id="resource-count">
+       等待数据
+      </span>
+      <a class="external" href="/docs" rel="noopener" target="_blank">
+       接口文档 ↗
+      </a>
+     </div>
+    </section>
+    <div class="section-head" id="ai">
+     <h2>
+      AI 辅助巡检
+     </h2>
+     <span class="hint">
+      按需分析 · 人工核验
+     </span>
+    </div>
+    <section class="panel ai-workbench">
+     <div class="ai-layout">
+      <div class="ai-intro">
+       <div class="ai-composer-title">
+        <span class="ai-symbol">
+         ✧
+        </span>
+        <div>
+         <h3>
+          配置本次巡检
+         </h3>
+         <span>
+          集群 {{ cluster }}
+         </span>
+        </div>
+       </div>
+       <label class="focus-label" for="inspection-focus">
+        巡检关注点
+        <span>
+         可选
+        </span>
+       </label>
+       <p class="focus-help" id="focus-help">
+        留空进行整体巡检，也可以指定问题或关注的资源。
+       </p>
+       <div class="focus-editor">
+        <textarea aria-describedby="focus-help" id="inspection-focus" maxlength="1500" placeholder="例如：优先分析 kube-system 中未就绪的 Pod，结合最新事件给出验证步骤。" rows="6"></textarea>
+        <div class="focus-editor-footer">
+         <span>
+          结合本次集群证据
+         </span>
+         <span id="focus-length">
+          0 / 1500
+         </span>
+        </div>
+       </div>
+       <div aria-label="常用巡检关注点" class="focus-presets">
+        <button data-focus="优先分析 Pending Pod，结合调度事件说明可能原因和下一步需要查询的配置。" type="button">
+         调度异常
+        </button>
+        <button data-focus="关注容器未就绪和重启情况，区分当前异常与历史重启，并指出还需要哪些日志。" type="button">
+         容器状态
+        </button>
+        <button data-focus="优先检查节点 Ready 状态及其相关事件，说明受影响的工作负载和待验证事项。" type="button">
+         节点健康
+        </button>
+       </div>
+       <div class="evidence-scope">
+        <div class="scope-heading">
+         取证范围
+         <span>
+          只读查询
+         </span>
+        </div>
+        <div>
+         <span class="scope-icon">
+          ▤
+         </span>
+         <span>
+          节点状态
+         </span>
+         <b>
+          E1
+         </b>
+        </div>
+        <div>
+         <span class="scope-icon">
+          ▧
+         </span>
+         <span>
+          Pod 状态
+         </span>
+         <b>
+          E2
+         </b>
+        </div>
+        <div>
+         <span class="scope-icon">
+          ≋
+         </span>
+         <span>
+          Warning Events
+         </span>
+         <b>
+          E3
+         </b>
+        </div>
+       </div>
+       <button class="button primary" id="inspect-button" type="button">
+        <span>
+         ✧
+        </span>
+        生成巡检报告
+       </button>
+       <p class="ai-data-note">
+        开始后会向模型发送集群快照和关注点。
+       </p>
+      </div>
+      <div class="ai-main">
+       <div class="ai-toolbar">
+        <div>
+         <span class="report-label">
+          巡检报告
+         </span>
+         <span class="ai-state" id="inspect-state">
+          等待开始
+         </span>
+        </div>
+        <span id="inspect-time">
+         尚未采集
+        </span>
+       </div>
+       <p aria-live="polite" hidden="" id="inspect-status" role="status">
+       </p>
+       <div class="ai-placeholder" id="ai-placeholder">
+        <span class="empty-report-icon">
+         ✧
+        </span>
+        <strong>
+         等待生成巡检报告
+        </strong>
+        <span>
+         填写关注点或直接开始巡检。报告将提供当前现象、
+         <br class="desktop-break"/>
+         可能原因、只读验证命令和缺失信息。
+        </span>
+       </div>
+       <div hidden="" id="inspect-result">
+        <div class="report-actions">
+         <div class="report-actions-left">
+          <span class="citation-status" id="citation-status">
+          </span>
+          <span id="report-duration">
+          </span>
+         </div>
+         <div>
+          <button class="text-button" id="copy-report" type="button">
+           复制报告
+          </button>
+          <button class="text-button" id="download-report" type="button">
+           导出 .md
+          </button>
+         </div>
+        </div>
+        <div class="report-focus" hidden="" id="report-focus">
+        </div>
+        <article aria-label="AI 巡检报告" class="report" id="inspect-report">
+        </article>
+        <details id="evidence-details">
+         <summary>
+          原始证据与引用检查
+          <span id="evidence-summary">
+          </span>
+         </summary>
+         <div id="evidence-groups">
+         </div>
+         <details class="raw-response">
+          <summary>
+           完整响应数据
+          </summary>
+          <pre id="inspect-evidence"></pre>
+         </details>
+        </details>
+       </div>
+      </div>
+     </div>
+    </section>
+    <footer>
+     <span>
+      KubeOps · Kubernetes 运维工作空间
+     </span>
+     <span id="footer-status">
+      状态来源 Kubernetes API
+     </span>
+    </footer>
+   </main>
   </div>
-</section>
+  <script>
+   const cluster = {{ cluster | tojson }};
+const apiBase = '/api/clusters/' + encodeURIComponent(cluster);
+const byId = id => document.getElementById(id);
+const state = {
+  nodes: {{ nodes | tojson }},
+  pods: null,
+  events: null,
+  tab: 'pods',
+  errors: {},
+  refreshing: false,
+  inspecting: false
+};
+const phaseColors = {
+  Running: '#8b7be8',
+  Pending: '#edba72',
+  Failed: '#df8798',
+  Succeeded: '#71c4af',
+  Unknown: '#b8bfce'
+};
 
-<script>
-  const button = document.getElementById("inspect-button");
-  const status = document.getElementById("inspect-status");
-  const result = document.getElementById("inspect-result");
-  const report = document.getElementById("inspect-report");
-  const evidence = document.getElementById("inspect-evidence");
+function element(tag, text, className) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
 
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    result.hidden = true;
-    status.textContent = "正在采集集群状态并分析，请稍候……";
+function cell(text, className) {
+  return element('td', text === undefined ? '' : text ?? '—', className);
+}
 
-    try {
-      const response = await fetch("/api/clusters/lab/inspect", {
-        method: "POST"
-      });
+function badge(text, kind = '') {
+  return element('span', text, 'badge ' + kind);
+}
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.detail || `请求失败，HTTP ${response.status}`);
-      }
-
-      report.textContent = data.report;
-      evidence.textContent = JSON.stringify({
-        cluster: data.cluster,
-        collection_started_at: data.collection_started_at,
-        collection_finished_at: data.collection_finished_at,
-        evidence: data.evidence,
-        citation_check: data.citation_check
-      }, null, 2);
-
-      result.hidden = false;
-
-      const check = data.citation_check;
-      if (check.unknown_ids.length > 0) {
-        status.textContent =
-          "巡检完成。报告包含不存在的证据编号，请对照原始证据核查。";
-      } else if (!check.has_citations) {
-        status.textContent =
-          "巡检完成。报告缺少证据引用，请对照原始证据核查。";
-      } else {
-        status.textContent =
-          "巡检完成。可以展开原始证据核对分析内容。";
-      }
-    } catch (error) {
-      status.textContent = `巡检失败：${error.message}`;
-    } finally {
-      button.disabled = false;
-    }
+function emptyRow(body, columns, text) {
+  const row = element('tr');
+  const td = cell(text, 'empty');
+  td.colSpan = columns;
+  row.append(td);
+  body.replaceChildren(row);
+}
+async function request(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    headers: {
+      Accept: 'application/json',
+      ...options.headers
+    },
+    cache: 'no-store'
   });
-</script>
-</body>
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('服务器返回了无法读取的内容（HTTP ' + response.status + '）');
+  }
+  if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : '请求失败（HTTP ' + response.status + '）');
+  return data;
+}
+
+function dateText(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('zh-CN', {
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+}
+
+function renderNodes() {
+  const ready = state.nodes.filter(n => n.ready === 'True').length;
+  byId('node-total').textContent = state.nodes.length;
+  byId('node-note').textContent = ready + ' 个 Ready / ' + (state.nodes.length - ready) + ' 个未就绪';
+  byId('node-note').className = 'metric-note' + (ready === state.nodes.length ? ' good' : '');
+  const rows = state.nodes.map(node => {
+    const row = element('tr');
+    const name = cell();
+    const label = element('span', undefined, 'node-name');
+    label.append(element('span', '▤', 'node-symbol'), element('span', node.name));
+    name.append(label);
+    const condition = cell();
+    condition.append(badge(node.ready === 'True' ? 'Ready' : node.ready === 'False' ? 'NotReady' : node.ready, 'True' === node.ready ? '' : 'bad'));
+    row.append(name, cell(node.ip, 'mono'), condition, cell(node.schedulable ? '允许' : '已禁止', 'mono'), cell(node.version, 'mono'));
+    return row;
+  });
+  if (rows.length) byId('node-rows').replaceChildren(...rows);
+  else emptyRow(byId('node-rows'), 5, '暂无节点');
+}
+
+function renderDistribution() {
+  if (!state.pods) return;
+  const pods = state.pods.pods;
+  const counts = {
+    Running: 0,
+    Pending: 0,
+    Failed: 0,
+    Succeeded: 0,
+    Unknown: 0
+  };
+  pods.forEach(p => {
+    counts[Object.hasOwn(counts, p.phase) ? p.phase : 'Unknown']++;
+  });
+  byId('pod-running').textContent = counts.Running;
+  byId('pod-note').textContent = '共 ' + pods.length + ' 个 Pod · Running 包含未就绪容器';
+  byId('pod-abnormal').textContent = state.pods.abnormal.length;
+  byId('abnormal-note').textContent = state.pods.abnormal.length ? '需要查看当前异常原因' : '当前未发现异常 Pod';
+  byId('distribution-total').textContent = pods.length;
+  byId('tab-pod-count').textContent = state.pods.abnormal.length;
+  const bar = [];
+  const legend = [];
+  Object.entries(counts).forEach(([phase, count]) => {
+    if (count) {
+      const segment = element('span');
+      segment.style.width = (count / pods.length * 100) + '%';
+      segment.style.background = phaseColors[phase];
+      segment.title = phase + ' ' + count;
+      bar.push(segment);
+    }
+    const row = element('div', undefined, 'legend-row');
+    const label = element('span', undefined, 'legend-label');
+    const swatch = element('span', undefined, 'swatch');
+    swatch.style.background = phaseColors[phase];
+    label.append(swatch, element('span', phase));
+    row.append(label, element('b', count));
+    legend.push(row);
+  });
+  byId('pod-bar').replaceChildren(...bar);
+  byId('pod-legend').replaceChildren(...legend);
+}
+
+function renderFilters() {
+  const select = byId('namespace-filter');
+  const selected = select.value;
+  const names = new Set();
+  (state.pods?.pods || []).forEach(p => names.add(p.namespace));
+  (state.events || []).forEach(e => names.add(e.namespace));
+  const options = [new Option('所有命名空间', ''), ...Array.from(names).sort().map(n => new Option(n, n))];
+  select.replaceChildren(...options);
+  if (names.has(selected)) select.value = selected;
+}
+
+function renderResources() {
+  const search = byId('resource-search').value.trim().toLowerCase();
+  const namespace = byId('namespace-filter').value;
+  const matches = item => (!namespace || item.namespace === namespace) && JSON.stringify(item).toLowerCase().includes(search);
+  if (state.tab === 'pods') {
+    const rows = (state.pods?.abnormal || []).filter(matches).map(p => {
+      const row = element('tr');
+      const name = cell(p.name);
+      name.append(element('span', p.namespace, 'resource-small'));
+      const condition = cell();
+      condition.append(badge(p.phase, p.phase === 'Pending' ? 'warn' : 'bad'));
+      row.append(name, cell(p.node || '尚未调度', 'mono'), condition, cell(p.restarts, 'mono'), cell(p.reasons?.join(' · ') || '未就绪，查看关联事件', 'event-cell'));
+      return row;
+    });
+    if (rows.length) byId('pod-rows').replaceChildren(...rows);
+    else emptyRow(byId('pod-rows'), 5, state.errors.pods || (!state.pods ? '正在读取 Pod 状态…' : (search || namespace) ? '没有匹配的异常 Pod' : '当前没有异常 Pod'));
+    byId('resource-count').textContent = state.pods ? rows.length + ' 个匹配的异常 Pod' : 'Pod 数据未就绪';
+  } else {
+    const rows = (state.events || []).filter(matches).map(e => {
+      const row = element('tr');
+      const name = cell(e.object);
+      name.append(element('span', e.namespace, 'resource-small'));
+      const message = cell(undefined, 'event-cell');
+      message.append(element('div', e.reason, 'event-reason'), element('div', e.message, 'event-message'));
+      row.append(name, message, cell(e.count ?? '—', 'mono'), cell(dateText(e.last_seen), 'mono'));
+      return row;
+    });
+    if (rows.length) byId('event-rows').replaceChildren(...rows);
+    else emptyRow(byId('event-rows'), 4, state.errors.events || (state.events === null ? '正在读取事件…' : '没有匹配的 Warning 事件'));
+    byId('resource-count').textContent = state.events !== null ? rows.length + ' 条事件 · 历史事件不等于当前故障' : '事件数据未就绪';
+  }
+}
+async function refresh() {
+  if (state.refreshing) return;
+  state.refreshing = true;
+  byId('refresh-button').disabled = true;
+  byId('refresh-glyph').classList.add('spinning');
+  const sources = [
+    ['nodes', apiBase + '/nodes'],
+    ['pods', apiBase + '/pods'],
+    ['events', apiBase + '/events']
+  ];
+  const results = await Promise.allSettled(sources.map(async ([key, path]) => {
+    const data = await request(path);
+    if (key === 'nodes') state.nodes = data.nodes;
+    if (key === 'pods') state.pods = data;
+    if (key === 'events') state.events = data.events;
+    delete state.errors[key];
+  }));
+  results.forEach((result, index) => {
+    if (result.status === 'rejected') state.errors[sources[index][0]] = result.reason.message;
+  });
+  renderNodes();
+  renderDistribution();
+  renderFilters();
+  renderResources();
+  if (state.events !== null) {
+    byId('event-total').textContent = state.events.length;
+    byId('tab-event-count').textContent = state.events.length;
+  }
+  const errors = Object.entries(state.errors);
+  const notice = byId('load-notice');
+  notice.hidden = !errors.length;
+  notice.textContent = errors.map(([key, value]) => key + '：' + value).join('；') + '。已有内容可能是上次同步结果。';
+  byId('updated-at').textContent = (errors.length ? '部分同步失败 · ' : '更新于 ') + new Date().toLocaleTimeString('zh-CN', {
+    hour12: false
+  });
+  byId('footer-status').textContent = errors.length ? '部分数据源同步失败' : '数据已同步 · 自动刷新 30 秒';
+  state.refreshing = false;
+  byId('refresh-button').disabled = false;
+  byId('refresh-glyph').classList.remove('spinning');
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  ['pods', 'events'].forEach(name => {
+    const selected = name === tab;
+    byId('tab-' + name).classList.toggle('selected', selected);
+    byId('tab-' + name).setAttribute('aria-selected', String(selected));
+    byId(name + '-view').hidden = !selected;
+  });
+  renderResources();
+}
+
+
+let currentReport = null;
+let lastReportFocus = '';
+let inspectStarted = 0;
+let inspectTimer = null;
+
+async function copyText(text, button) {
+  const original = button.textContent;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const field = element('textarea', text);
+      field.style.position = 'fixed';
+      field.style.left = '-10000px';
+      document.body.append(field);
+      field.select();
+      const copied = document.execCommand('copy');
+      field.remove();
+      if (!copied) throw new Error('Clipboard unavailable');
+    }
+    button.textContent = '已复制';
+  } catch {
+    button.textContent = '请手动选中复制';
+  }
+  setTimeout(() => {
+    button.textContent = original;
+  }, 2000);
+}
+
+function openEvidence(id) {
+  const group = document.getElementById('evidence-' + id);
+  if (!group) return;
+  byId('evidence-details').open = true;
+  group.open = true;
+  group.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+}
+
+function appendInline(parent, text) {
+  const pattern = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[E\d+\])/g;
+  let position = 0;
+  for (const match of text.matchAll(pattern)) {
+    parent.append(document.createTextNode(text.slice(position, match.index)));
+    const value = match[0];
+    if (value.startsWith('`')) {
+      parent.append(element('code', value.slice(1, -1)));
+    } else if (value.startsWith('**')) {
+      parent.append(element('strong', value.slice(2, -2)));
+    } else {
+      const id = value.slice(1, -1);
+      const reference = element('button', value, 'evidence-ref');
+      reference.type = 'button';
+      reference.title = '查看证据 ' + id;
+      reference.addEventListener('click', () => openEvidence(id));
+      parent.append(reference);
+    }
+    position = match.index + value.length;
+  }
+  parent.append(document.createTextNode(text.slice(position)));
+}
+
+function renderReport(text) {
+  const root = byId('inspect-report');
+  root.replaceChildren();
+  let codeLines = null;
+  let language = '';
+  let list = null;
+
+  function addCommand() {
+    const block = element('div', undefined, 'command-block');
+    const header = element('div', undefined, 'command-heading');
+    const command = codeLines.join('\n');
+    const copy = element('button', '复制命令', 'text-button');
+    copy.type = 'button';
+    copy.addEventListener('click', () => copyText(command, copy));
+    header.append(element('span', language || 'command'), copy);
+    block.append(header, element('pre', command));
+    root.append(block);
+  }
+  for (const line of String(text).split('\n')) {
+    if (line.trim().startsWith('```')) {
+      list = null;
+      if (codeLines !== null) {
+        addCommand();
+        codeLines = null;
+      } else {
+        codeLines = [];
+        language = line.trim().slice(3).trim();
+      }
+      continue;
+    }
+    if (codeLines !== null) {
+      codeLines.push(line);
+      continue;
+    }
+    if (!line.trim()) {
+      list = null;
+      continue;
+    }
+    const heading = line.match(/^#{1,6}\s+(.+)/);
+    if (heading) {
+      list = null;
+      const title = element('h3');
+      appendInline(title, heading[1]);
+      root.append(title);
+      continue;
+    }
+    const item = line.match(/^\s*(?:([-*])|\d+[.)、])\s+(.+)/);
+    if (item) {
+      const kind = item[1] ? 'ul' : 'ol';
+      if (!list || list.tagName.toLowerCase() !== kind) {
+        list = element(kind);
+        root.append(list);
+      }
+      const row = element('li');
+      appendInline(row, item[2]);
+      list.append(row);
+    } else {
+      list = null;
+      const paragraph = element('p');
+      appendInline(paragraph, line);
+      root.append(paragraph);
+    }
+  }
+  if (codeLines !== null) addCommand();
+}
+
+function renderEvidence(data) {
+  const groups = byId('evidence-groups');
+  groups.replaceChildren();
+  const labels = {
+    nodes: '节点状态',
+    pods: 'Pod 状态',
+    warning_events: 'Warning Events'
+  };
+  for (const item of data.evidence || []) {
+    const group = element('details', undefined, 'evidence-group');
+    group.id = 'evidence-' + item.id;
+    const size = Array.isArray(item.data) ? ' · ' + item.data.length + ' 条记录' : '';
+    group.append(element('summary', item.id + ' · ' + (labels[item.source] || item.source) + size));
+    group.append(element('pre', JSON.stringify(item.data, null, 2)));
+    groups.append(group);
+  }
+  byId('evidence-summary').textContent = (data.evidence || []).length + ' 组证据';
+  byId('inspect-evidence').textContent = JSON.stringify(data, null, 2);
+}
+
+function setInspectState(text, kind) {
+  byId('inspect-state').textContent = text;
+  byId('inspect-state').dataset.state = kind;
+}
+
+async function inspect() {
+  if (state.inspecting) return;
+  state.inspecting = true;
+  const focus = byId('inspection-focus').value.trim();
+  const uiStatus = byId('inspect-status');
+  byId('inspect-button').disabled = true;
+  byId('inspect-shortcut').disabled = true;
+  byId('inspection-focus').disabled = true;
+  document.querySelectorAll('[data-focus]').forEach(button => {
+    button.disabled = true;
+  });
+  uiStatus.hidden = false;
+  uiStatus.textContent = '正在采集集群快照并请求模型分析，请稍候。';
+  setInspectState('正在分析', 'loading');
+  byId('ai-placeholder').hidden = true;
+  byId('inspect-result').hidden = true;
+  byId('evidence-details').open = false;
+  inspectStarted = performance.now();
+  inspectTimer = setInterval(() => {
+    byId('inspect-time').textContent = '已等待 ' + Math.floor((performance.now() - inspectStarted) / 1000) + ' 秒';
+  }, 1000);
+  try {
+    const data = await request(apiBase + '/inspect', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        focus
+      })
+    });
+    currentReport = data;
+    lastReportFocus = focus;
+    renderReport(data.report);
+    renderEvidence(data);
+    byId('report-focus').hidden = !focus;
+    byId('report-focus').textContent = '本次关注点 · ' + focus;
+    byId('inspect-result').hidden = false;
+    setInspectState('分析完成', 'success');
+    byId('inspect-time').textContent = dateText(data.collection_finished_at);
+    const elapsed = ((performance.now() - inspectStarted) / 1000).toFixed(1);
+    byId('report-duration').textContent = '本次耗时 ' + elapsed + 's';
+    const check = data.citation_check || {};
+    const invalid = Boolean(check.unknown_ids?.length) || !check.has_citations;
+    byId('citation-status').textContent = invalid ? '引用待核查' : '引用编号已核对';
+    byId('citation-status').classList.toggle('warning', invalid);
+    uiStatus.textContent = check.unknown_ids?.length ? '存在未知证据编号，请核查。' : !check.has_citations ? '报告缺少证据引用，请核查。' : '点击报告中的证据编号可查看原始记录，结论需人工核验。';
+  } catch (error) {
+    setInspectState('巡检失败', 'error');
+    uiStatus.textContent = error.message;
+    byId('inspect-time').textContent = '可修改关注点后重试';
+    byId('ai-placeholder').hidden = false;
+  } finally {
+    clearInterval(inspectTimer);
+    state.inspecting = false;
+    byId('inspect-button').disabled = false;
+    byId('inspect-shortcut').disabled = false;
+    byId('inspection-focus').disabled = false;
+    document.querySelectorAll('[data-focus]').forEach(button => {
+      button.disabled = false;
+    });
+  }
+}
+
+byId('inspection-focus').addEventListener('input', () => {
+  byId('focus-length').textContent = byId('inspection-focus').value.length + ' / 1500';
+});
+document.querySelectorAll('[data-focus]').forEach(button => button.addEventListener('click', () => {
+  byId('inspection-focus').value = button.dataset.focus;
+  byId('inspection-focus').dispatchEvent(new Event('input'));
+  byId('inspection-focus').focus();
+}));
+byId('copy-report').addEventListener('click', () => {
+  if (currentReport) copyText(currentReport.report, byId('copy-report'));
+});
+byId('download-report').addEventListener('click', () => {
+  if (!currentReport) return;
+  const intro = '# Kubernetes 集群巡检报告\n\n集群 ' + currentReport.cluster + '\n\n采集时间 ' + currentReport.collection_finished_at + '\n\n';
+  const focus = lastReportFocus ? '## 本次关注点\n\n' + lastReportFocus + '\n\n' : '';
+  const blob = new Blob([intro + focus + currentReport.report], {
+    type: 'text/markdown;charset=utf-8'
+  });
+  const url = URL.createObjectURL(blob);
+  const link = element('a');
+  link.href = url;
+  link.download = 'kubeops-inspection-' + new Date().toISOString().slice(0, 10) + '.md';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+byId('refresh-button').addEventListener('click', refresh);
+byId('inspect-button').addEventListener('click', inspect);
+byId('inspect-shortcut').addEventListener('click', () => {
+  byId('ai').scrollIntoView({
+    behavior: 'smooth'
+  });
+  inspect();
+});
+byId('tab-pods').addEventListener('click', () => switchTab('pods'));
+byId('tab-events').addEventListener('click', () => switchTab('events'));
+byId('resource-search').addEventListener('input', renderResources);
+byId('namespace-filter').addEventListener('change', renderResources);
+document.querySelectorAll('.nav-item').forEach(link => link.addEventListener('click', () => {
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+  link.classList.add('active');
+}));
+renderNodes();
+refresh();
+setInterval(() => {
+  if (!document.hidden) refresh();
+}, 30000);
+request('/api/version').then(data => {
+  byId('app-version').textContent = data.version;
+}).catch(() => {
+  byId('app-version').textContent = '版本信息暂不可用';
+});
+  </script>
+ </body>
 </html>

@@ -5,6 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.templating import Jinja2Templates
 from kubernetes import client, config
+from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 BASE_DIR = Path(__file__).resolve().parent
@@ -63,10 +64,14 @@ def get_nodes(request):
 
 @app.get("/")
 def home(request: Request):
+    try:
+        initial_nodes = get_nodes(request)
+    except HTTPException:
+        initial_nodes = []
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={"nodes": get_nodes(request), "cluster": "lab"},
+        context={"nodes": initial_nodes, "cluster": "lab"},
     )
 
 
@@ -169,8 +174,12 @@ def events_api(request: Request):
         raise HTTPException(status_code=502, detail="事件查询失败，请检查后端日志。")
 
 
+class InspectionRequest(BaseModel):
+    focus: str = Field(default="", max_length=1500)
+
+
 @app.post("/api/clusters/lab/inspect")
-def inspect_cluster(request: Request):
+def inspect_cluster(request: Request, inspection: InspectionRequest | None = None):
     import re
     from datetime import datetime, timezone
 
@@ -197,6 +206,7 @@ def inspect_cluster(request: Request):
     ]
 
     snapshot = {
+        "focus": inspection.focus.strip() if inspection else "",
         "cluster": "lab",
         "collection_started_at": started_at,
         "collection_finished_at": datetime.now(timezone.utc).isoformat(),
