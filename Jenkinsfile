@@ -20,7 +20,7 @@ pipeline {
                             error('Select an existing image tag for rollback')
                         }
                         env.BUILD_NEW_IMAGE = 'true'
-                        env.RELEASE_TAG = "${env.SOURCE_COMMIT.take(12)}-${env.BUILD_NUMBER}"
+                        env.RELEASE_TAG = 'PENDING_BUILD'
                     } else {
                         if (!(tag ==~ /[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}/)) {
                             error('Invalid image tag')
@@ -41,6 +41,7 @@ pipeline {
                     command -v python3
                     test -d /opt/kube-ops-releases
                     test -f scripts/release.sh
+                    test -f scripts/build-image.sh
                 '''
                 script {
                     if (env.BUILD_NEW_IMAGE == 'false') {
@@ -50,14 +51,6 @@ pipeline {
                             script: 'docker image inspect --format \'{{with .Config.Labels}}{{index . "org.opencontainers.image.revision"}}{{end}}\' "$RELEASE_IMAGE"',
                             returnStdout: true
                         ).trim()
-                    } else {
-                        def exists = sh(
-                            script: 'docker image inspect "$RELEASE_IMAGE" >/dev/null 2>&1',
-                            returnStatus: true
-                        )
-                        if (exists == 0) {
-                            error('Generated image tag already exists; retry as a new build')
-                        }
                     }
                 }
             }
@@ -76,12 +69,17 @@ pipeline {
         stage('Build image') {
             when { expression { env.BUILD_NEW_IMAGE == 'true' } }
             steps {
-                sh '''
-                    docker build \
-                      --build-arg APP_VERSION="$RELEASE_TAG" \
-                      --label "org.opencontainers.image.revision=$SOURCE_COMMIT" \
-                      -t "$RELEASE_IMAGE" .
-                '''
+                script {
+                    env.RELEASE_TAG = sh(
+                        script: 'bash scripts/build-image.sh',
+                        returnStdout: true
+                    ).trim()
+                    if (!(env.RELEASE_TAG ==~ /[1-9][0-9]*/)) {
+                        error('Invalid numeric image version returned by build script')
+                    }
+                    env.RELEASE_IMAGE = "kube-ops-ai:${env.RELEASE_TAG}"
+                    currentBuild.description = "DEPLOY: ${env.RELEASE_TAG}"
+                }
             }
         }
         stage('Release') {
