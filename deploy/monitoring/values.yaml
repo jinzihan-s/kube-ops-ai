@@ -1,0 +1,83 @@
+# 当前阶段先部署监控，告警通知后续接入。
+alertmanager:
+  enabled: false
+
+# K3s 将部分控制平面组件集成在同一进程。
+# 本轮先采集节点、工作负载和 kubelet 指标。
+kubeControllerManager:
+  enabled: false
+
+kubeScheduler:
+  enabled: false
+
+kubeEtcd:
+  enabled: false
+
+kubeProxy:
+  enabled: false
+
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30900
+
+  prometheusSpec:
+    retention: 2d
+    retentionSize: 3GB
+    scrapeInterval: 30s
+    evaluationInterval: 30s
+
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        memory: 1Gi
+
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: local-path
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 5Gi
+
+grafana:
+  serviceMonitor:
+    path: /grafana/metrics
+  readinessProbe:
+    httpGet:
+      path: /grafana/api/health
+      port: grafana
+    timeoutSeconds: 5
+  livenessProbe:
+    httpGet:
+      path: /grafana/api/health
+      port: grafana
+
+  grafana.ini:
+    server:
+      root_url: http://192.168.214.131:8083/grafana/
+      serve_from_sub_path: true
+    security:
+      allow_embedding: true
+
+  service:
+    type: NodePort
+    nodePort: 30300
+
+  persistence:
+    enabled: true
+    storageClassName: local-path
+    accessModes:
+      - ReadWriteOnce
+    size: 1Gi
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
