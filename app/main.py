@@ -254,3 +254,18 @@ def version():
     import os
 
     return {"version": os.getenv("APP_VERSION", "development")}
+
+
+@app.get("/api/clusters/lab/monitoring/nodes")
+def node_monitoring():
+    import httpx
+    from app.monitoring import collect_node_metrics
+
+    try:
+        return collect_node_metrics()
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        logger.exception("Failed to query Prometheus node metrics")
+        raise HTTPException(
+            status_code=502,
+            detail="监控查询失败，请检查 Prometheus 地址和后端日志。",
+        )
